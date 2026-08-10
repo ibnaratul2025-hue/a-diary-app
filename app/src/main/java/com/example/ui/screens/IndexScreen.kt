@@ -46,6 +46,8 @@ fun IndexScreen(
         }
     }
 
+    val pinnedStories = remember(stories) { stories.filter { it.isPinned } }
+
     PaperPageSurface(
         modifier = modifier,
         showRuledLines = false,
@@ -53,13 +55,13 @@ fun IndexScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Text(
-                text = "INDEX & SEARCH",
+                text = "সূচিপত্র ও অনুসন্ধান",
                 fontSize = 11.sp,
                 letterSpacing = 2.sp,
                 color = InkMuted
             )
             Text(
-                text = "Table of Contents",
+                text = "আমার ডায়েরি সূচি",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif,
@@ -72,12 +74,12 @@ fun IndexScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChanged,
-                placeholder = { Text("Search by keyword, date, location...", fontSize = 13.sp) },
+                placeholder = { Text("কীওয়ার্ড, তারিখ বা স্থান দিয়ে খুঁজুন...", fontSize = 13.sp) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = InkMuted) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChanged("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear", tint = InkMuted)
+                            Icon(Icons.Default.Clear, contentDescription = "মুছুন", tint = InkMuted)
                         }
                     }
                 },
@@ -101,7 +103,7 @@ fun IndexScreen(
                 ) {
                     item {
                         Text(
-                            text = "DIARY SECTIONS",
+                            text = "ডায়েরির বিভাগসমূহ",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = InkMuted,
@@ -111,49 +113,106 @@ fun IndexScreen(
 
                     item {
                         IndexSectionCard(
-                            title = "Cover Page",
-                            pageLabel = "Page 1",
+                            title = "প্রচ্ছদ পৃষ্ঠা (Cover)",
+                            pageLabel = "পৃষ্ঠা ১",
                             icon = Icons.Default.Book,
                             onClick = { onNavigateSection(DiarySection.COVER) }
                         )
                     }
                     item {
                         IndexSectionCard(
-                            title = "About Me (Personal Details)",
-                            pageLabel = "Page 10",
+                            title = "আমার কথা (ব্যক্তিগত পরিচয়)",
+                            pageLabel = "পৃষ্ঠা ১০",
                             icon = Icons.Default.Person,
                             onClick = { onNavigateSection(DiarySection.ABOUT_ME) }
                         )
                     }
                     item {
                         IndexSectionCard(
-                            title = "Calendar of Life",
-                            pageLabel = "Page 30",
+                            title = "জীবনের ক্যালেন্ডার (Calendar)",
+                            pageLabel = "পৃষ্ঠা ৩০",
                             icon = Icons.Default.CalendarMonth,
                             onClick = { onNavigateSection(DiarySection.CALENDAR) }
                         )
                     }
                     item {
                         IndexSectionCard(
-                            title = "Bangladesh Memory Map",
-                            pageLabel = "Page 50",
+                            title = "বাংলাদেশ স্মৃতি মানচিত্র (Map)",
+                            pageLabel = "পৃষ্ঠা ৫০",
                             icon = Icons.Default.Map,
                             onClick = { onNavigateSection(DiarySection.MAP) }
                         )
                     }
                     item {
                         IndexSectionCard(
-                            title = "Daily Stories & Memories",
-                            pageLabel = "Page 184",
+                            title = "দৈনন্দিন ডায়েরি ও স্মৃতিলেখা",
+                            pageLabel = "পৃষ্ঠা ১৮৪",
                             icon = Icons.Default.AutoStories,
                             onClick = { onNavigateSection(DiarySection.DAILY_STORIES) }
                         )
+                    }
+                    item {
+                        IndexSectionCard(
+                            title = "অনুভূতির ট্র্যাকার (Mood Tracker)",
+                            pageLabel = "অনুভূতি",
+                            icon = Icons.Default.Mood,
+                            onClick = { onNavigateSection(DiarySection.MOOD_TRACKER) }
+                        )
+                    }
+                    item {
+                        IndexSectionCard(
+                            title = "প্রিয় স্মৃতিসমূহ (বুকমার্ক)",
+                            pageLabel = "বুকমার্ক",
+                            icon = Icons.Default.Bookmark,
+                            onClick = { onNavigateSection(DiarySection.FAVORITES) }
+                        )
+                    }
+                    item {
+                        IndexSectionCard(
+                            title = "এই দিনে (স্মৃতির ইতিহাস)",
+                            pageLabel = "ইতিহাস",
+                            icon = Icons.Default.History,
+                            onClick = { onNavigateSection(DiarySection.ON_THIS_DAY) }
+                        )
+                    }
+                    item {
+                        IndexSectionCard(
+                            title = "মেমোরি ও স্টোরেজ ম্যানেজমেন্ট",
+                            pageLabel = "স্টোরেজ",
+                            icon = Icons.Default.Storage,
+                            onClick = { onNavigateSection(DiarySection.STORAGE) }
+                        )
+                    }
+                    item {
+                        IndexSectionCard(
+                            title = "পুনর্ব্যবহার ট্র্যাশ (Recycle Bin)",
+                            pageLabel = "ট্র্যাশ",
+                            icon = Icons.Default.Delete,
+                            onClick = { onNavigateSection(DiarySection.TRASH) }
+                        )
+                    }
+
+                    if (pinnedStories.isNotEmpty()) {
+                        item {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "📌 পিন করা বিশেষ পৃষ্ঠা",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = GoldFoil,
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
+
+                        items(pinnedStories) { story ->
+                            StoryIndexCard(story = story, onClick = { onSelectStory(story.id) })
+                        }
                     }
 
                     item {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "RECENT PAGES",
+                            text = "সাম্প্রতিক ডায়েরি পৃষ্ঠা",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = InkMuted,
@@ -168,7 +227,7 @@ fun IndexScreen(
             } else {
                 // Search Results View
                 Text(
-                    text = "${filteredStories.size} results found for \"$searchQuery\"",
+                    text = "\"$searchQuery\" এর জন্য ${filteredStories.size} টি ফলাফল পাওয়া গেছে",
                     fontSize = 12.sp,
                     color = InkMuted,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -182,7 +241,7 @@ fun IndexScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No diary entries found matching your search.",
+                            text = "আপনার অনুসন্ধানের সাথে মেলে এমন কোনো ডায়েরি পাওয়া যায়নি।",
                             color = InkMuted,
                             fontSize = 14.sp
                         )

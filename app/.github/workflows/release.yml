@@ -3,11 +3,10 @@ name: Build & Auto-Release APK
 on:
   push:
     branches:
-      - "*"
-      - "**"
+      - main
+      - master
     tags:
-      - "*"
-      - "**"
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -22,6 +21,9 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v3
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -34,33 +36,50 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Run Lint
+        run: ./gradlew lintDebug
+
       - name: Build Debug & Release APKs
         run: |
           ./gradlew assembleDebug --stacktrace
-          ./gradlew assembleRelease --stacktrace || true
+          ./gradlew assembleRelease --stacktrace
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: my-diary-apk
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/*.apk
+            build/outputs/apk/debug/*.apk
+            build/outputs/apk/release/*.apk
 
       - name: Create & Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v1.0.${{ github.run_number }}"
-          name: "My Diary Release v1.0.${{ github.run_number }}"
+          name: "My Diary (আমার ডায়েরি) Release v1.0.${{ github.run_number }}"
           body: |
-            Automated build produced by GitHub Actions for commit `${{ github.sha }}`.
+            ### 📖 My Diary (আমার ডায়েরি) - Release v1.0.${{ github.run_number }}
             
-            ### Downloads:
-            - **Debug APK**: `app-debug.apk` (Ready to install on Android)
+            Automated production build produced by GitHub Actions for commit `${{ github.sha }}`.
+            
+            #### 📱 Release Highlights:
+            - Fully offline-first, private digital diary with realistic paper texture UI
+            - Automatic Bengali calendar, season, and San calculation
+            - Integrated Mood Tracker and Memory Storage Management
+            - Multi-photo attachment, high-fidelity voice notes, signature & drawing pad
+            - Recycle Bin with restore capability & JSON Backup & Restore
+            
+            #### 📥 Downloads:
+            - **Release APK**: `app-release.apk` / `app-release-unsigned.apk`
+            - **Debug APK**: `app-debug.apk`
           draft: false
           prerelease: false
           files: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/*.apk
+            build/outputs/apk/release/*.apk
+            build/outputs/apk/debug/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

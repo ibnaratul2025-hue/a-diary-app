@@ -46,7 +46,7 @@ fun BookBottomNavigation(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BookNavItem(
-                label = if (language == DiaryLanguage.BANGLA) "কভার" else "Cover",
+                label = "প্রচ্ছদ",
                 iconSelected = Icons.Filled.Book,
                 iconUnselected = Icons.Outlined.Book,
                 isSelected = currentSection == DiarySection.COVER,
@@ -54,15 +54,15 @@ fun BookBottomNavigation(
             )
 
             BookNavItem(
-                label = if (language == DiaryLanguage.BANGLA) "সূচী" else "Index",
+                label = "সূচিপত্র",
                 iconSelected = Icons.Filled.MenuBook,
                 iconUnselected = Icons.Outlined.MenuBook,
-                isSelected = currentSection == DiarySection.INDEX || currentSection == DiarySection.ABOUT_ME || currentSection == DiarySection.SEARCH,
+                isSelected = currentSection == DiarySection.INDEX || currentSection == DiarySection.ABOUT_ME || currentSection == DiarySection.SEARCH || currentSection == DiarySection.TRASH || currentSection == DiarySection.FAVORITES || currentSection == DiarySection.ON_THIS_DAY || currentSection == DiarySection.MOOD_TRACKER || currentSection == DiarySection.STORAGE,
                 onClick = { onSectionSelected(DiarySection.INDEX) }
             )
 
             BookNavItem(
-                label = if (language == DiaryLanguage.BANGLA) "ক্যালেন্ডার" else "Calendar",
+                label = "ক্যালেন্ডার",
                 iconSelected = Icons.Filled.CalendarMonth,
                 iconUnselected = Icons.Outlined.CalendarMonth,
                 isSelected = currentSection == DiarySection.CALENDAR,
@@ -70,7 +70,7 @@ fun BookBottomNavigation(
             )
 
             BookNavItem(
-                label = if (language == DiaryLanguage.BANGLA) "মানচিত্র" else "Map",
+                label = "মানচিত্র",
                 iconSelected = Icons.Filled.Map,
                 iconUnselected = Icons.Outlined.Map,
                 isSelected = currentSection == DiarySection.MAP,
@@ -78,10 +78,10 @@ fun BookBottomNavigation(
             )
 
             BookNavItem(
-                label = if (language == DiaryLanguage.BANGLA) "গল্প" else "Stories",
+                label = "স্মৃতিলেখা",
                 iconSelected = Icons.Filled.AutoStories,
                 iconUnselected = Icons.Outlined.AutoStories,
-                isSelected = currentSection == DiarySection.DAILY_STORIES || currentSection == DiarySection.PAGE_OVERVIEW,
+                isSelected = currentSection == DiarySection.DAILY_STORIES || currentSection == DiarySection.PAGE_OVERVIEW || currentSection == DiarySection.NEW_ENTRY || currentSection == DiarySection.EDIT_ENTRY,
                 onClick = { onSectionSelected(DiarySection.DAILY_STORIES) }
             )
         }

@@ -32,5 +32,8 @@ data class StoryEntryEntity(
     val voiceRecordingUri: String = "",
     val voiceDurationSec: Int = 0,
     val drawingPathData: String = "",
-    val highlightsJson: String = ""
+    val highlightsJson: String = "",
+    val isDeleted: Boolean = false,
+    val deletedAtMs: Long = 0L,
+    val isPinned: Boolean = false
 )

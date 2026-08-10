@@ -37,6 +37,9 @@ import com.example.util.OfflineAiEngine
 import java.text.SimpleDateFormat
 import java.util.*
 
+import androidx.compose.ui.platform.LocalContext
+import com.example.util.MediaStorageUtil
+
 @Composable
 fun NewEntryScreen(
     savedSignature: SavedSignatureEntity?,
@@ -60,10 +63,12 @@ fun NewEntryScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val now = remember { Date() }
     val defaultDate = remember { SimpleDateFormat("MMMM d, yyyy", Locale.US).format(now) }
     val defaultDay = remember { SimpleDateFormat("EEEE", Locale.US).format(now) }
-    val defaultTime = remember { SimpleDateFormat("HH:mm", Locale.US).format(now) }
+    val defaultTime = remember { SimpleDateFormat("hh:mm a", Locale.US).format(now) }
+    val seasonInfo = remember(now) { BanglaUtils.getBengaliSeasonInfo(now) }
 
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
@@ -96,7 +101,8 @@ fun NewEntryScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            photoUri = uri.toString()
+            val localPath = MediaStorageUtil.savePhotoToLocalAppStorage(context, uri)
+            photoUri = if (photoUri.isBlank()) localPath else "$photoUri,$localPath"
         }
     }
 
@@ -244,6 +250,12 @@ fun NewEntryScreen(
                             color = InkMuted
                         )
                     }
+                    Text(
+                        text = "${seasonInfo.monthNameBn} ${seasonInfo.yearBn} • ${seasonInfo.seasonNameBn}",
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = GoldFoil.copy(alpha = 0.9f)
+                    )
                 }
 
                 Column(
@@ -303,14 +315,18 @@ fun NewEntryScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Attached Photo Polaroid Card
-            if (photoUri.isNotBlank()) {
+            // Attached Photo Polaroid Cards
+            val photosList = MediaStorageUtil.splitPhotoUris(photoUri)
+            photosList.forEachIndexed { idx, pUri ->
                 PastedPhotoCard(
-                    photoUri = photoUri,
+                    photoUri = pUri,
                     caption = title,
                     dateStr = dateString,
                     isEditing = true,
-                    onRemove = { photoUri = "" }
+                    onRemove = {
+                        val remaining = photosList.toMutableList().apply { removeAt(idx) }
+                        photoUri = MediaStorageUtil.joinPhotoUris(remaining)
+                    }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }

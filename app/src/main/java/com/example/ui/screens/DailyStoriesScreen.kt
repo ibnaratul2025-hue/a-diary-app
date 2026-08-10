@@ -185,8 +185,9 @@ fun DailyStoriesScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            photoUriState = uri.toString()
-            onEditStory(currentStory.copy(photoUris = uri.toString()))
+            val localPath = com.example.util.MediaStorageUtil.savePhotoToLocalAppStorage(context, uri)
+            photoUriState = if (photoUriState.isBlank()) localPath else "$photoUriState,$localPath"
+            onEditStory(currentStory.copy(photoUris = photoUriState))
         }
     }
 
@@ -600,13 +601,18 @@ fun DailyStoriesScreen(
                             )
                         }
 
-                        if (photoUriState.isNotBlank()) {
+                        val photoList = com.example.util.MediaStorageUtil.splitPhotoUris(photoUriState)
+                        photoList.forEachIndexed { idx, pUri ->
                             Spacer(modifier = Modifier.height(12.dp))
                             PastedPhotoCard(
-                                photoUri = photoUriState,
+                                photoUri = pUri,
                                 caption = editableTitle,
                                 isEditing = isDirectEditing,
-                                onRemove = { photoUriState = "" }
+                                onRemove = {
+                                    val remaining = photoList.toMutableList().apply { removeAt(idx) }
+                                    photoUriState = com.example.util.MediaStorageUtil.joinPhotoUris(remaining)
+                                    onEditStory(currentStory.copy(photoUris = photoUriState))
+                                }
                             )
                         }
 

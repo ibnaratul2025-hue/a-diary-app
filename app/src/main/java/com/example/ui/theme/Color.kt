@@ -16,6 +16,9 @@ val LeatherBurgundy = Color(0xFF3B141A)
 val LeatherRoyalBlue = Color(0xFF122238)
 val LeatherForestGreen = Color(0xFF142B1D)
 
+val ForestGreen = Color(0xFF1B4332)
+val CrimsonAccent = Color(0xFF8B2222)
+
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)

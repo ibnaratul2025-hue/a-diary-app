@@ -24,6 +24,12 @@ import com.example.ui.components.*
 import com.example.ui.theme.*
 import com.example.util.OfflineAiEngine
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.example.util.BanglaUtils
+import com.example.util.MediaStorageUtil
+
 @Composable
 fun EditEntryScreen(
     story: StoryEntryEntity,
@@ -31,6 +37,7 @@ fun EditEntryScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var title by remember(story) { mutableStateOf(story.title) }
     var content by remember(story) { mutableStateOf(story.content) }
     var dateString by remember(story) { mutableStateOf(story.dateString) }
@@ -44,12 +51,23 @@ fun EditEntryScreen(
     var photoUris by remember(story) { mutableStateOf(story.photoUris) }
     var tags by remember(story) { mutableStateOf(story.tags) }
 
+    val seasonInfo = remember(story.dateMs) { BanglaUtils.getBengaliSeasonInfo(java.util.Date(story.dateMs)) }
+
     var undoStack by remember { mutableStateOf(listOf<String>()) }
     var redoStack by remember { mutableStateOf(listOf<String>()) }
     var isFocusMode by remember { mutableStateOf(false) }
 
     var showMetadataDialog by remember { mutableStateOf(false) }
     var showSignatureModal by remember { mutableStateOf(false) }
+
+    val newPhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val localPath = MediaStorageUtil.savePhotoToLocalAppStorage(context, uri)
+            photoUris = if (photoUris.isBlank()) localPath else "$photoUris,$localPath"
+        }
+    }
 
     val suggestedTags = remember(content, locationName) {
         OfflineAiEngine.suggestTags(content, locationName)
@@ -186,6 +204,12 @@ fun EditEntryScreen(
                         )
                         Text(text = timeString, fontSize = 11.sp, color = InkMuted)
                     }
+                    Text(
+                        text = "${seasonInfo.monthNameBn} ${seasonInfo.yearBn} • ${seasonInfo.seasonNameBn}",
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = GoldFoil.copy(alpha = 0.9f)
+                    )
                 }
 
                 Column(
@@ -232,13 +256,17 @@ fun EditEntryScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (photoUris.isNotBlank()) {
+            val photoList = MediaStorageUtil.splitPhotoUris(photoUris)
+            photoList.forEachIndexed { idx, pUri ->
                 PastedPhotoCard(
-                    photoUri = photoUris,
+                    photoUri = pUri,
                     caption = title,
                     dateStr = dateString,
                     isEditing = true,
-                    onRemove = { photoUris = "" }
+                    onRemove = {
+                        val remaining = photoList.toMutableList().apply { removeAt(idx) }
+                        photoUris = MediaStorageUtil.joinPhotoUris(remaining)
+                    }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }

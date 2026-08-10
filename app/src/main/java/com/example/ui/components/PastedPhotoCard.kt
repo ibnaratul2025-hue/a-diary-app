@@ -15,11 +15,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.ui.theme.*
 
 @Composable
@@ -51,29 +53,38 @@ fun PastedPhotoCard(
                 modifier = Modifier.padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Photo Placeholder frame
+                // Photo Frame displaying actual image
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
+                        .height(220.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(Color(0xFF2C2520)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Outlined.Photo,
-                            contentDescription = "Pasted Memory",
-                            tint = GoldFoil,
-                            modifier = Modifier.size(36.dp)
+                    if (photoUri.isNotBlank()) {
+                        AsyncImage(
+                            model = photoUri,
+                            contentDescription = "Pasted Memory Photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = if (photoUri.isNotBlank()) "Photo Memory Pasted" else "Memory Snapshot",
-                            color = PaperBackground,
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif
-                        )
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Outlined.Photo,
+                                contentDescription = "Pasted Memory",
+                                tint = GoldFoil,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Memory Snapshot",
+                                color = PaperBackground,
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Serif
+                            )
+                        }
                     }
 
                     if (isEditing) {
@@ -81,31 +92,30 @@ fun PastedPhotoCard(
                             onClick = onRemove,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                                .background(Color.Black.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp))
-                                .size(24.dp)
+                                .padding(6.dp)
+                                .background(Color.Black.copy(alpha = 0.65f), shape = RoundedCornerShape(12.dp))
+                                .size(28.dp)
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Remove Photo", tint = Color.White, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Remove Photo", tint = Color.White, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Caption / Handwritten note below polaroid
                 if (caption.isNotBlank() || location.isNotBlank() || dateStr.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = caption.ifBlank { "Pasted Memory" },
+                            text = caption.ifBlank { location.ifBlank { "Pasted Memory" } },
                             fontSize = 13.sp,
                             fontFamily = FontFamily.Serif,
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Medium,
-                            color = InkDark
+                            color = InkDark,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         if (dateStr.isNotBlank()) {
                             Text(
@@ -145,3 +155,4 @@ fun PastedPhotoCard(
         )
     }
 }
+

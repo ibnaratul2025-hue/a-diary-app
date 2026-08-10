@@ -11,9 +11,11 @@ class DiaryRepository(private val dao: DiaryDao) {
     val cover: Flow<DiaryCoverEntity?> = dao.getCover()
     val profile: Flow<PersonalProfileEntity?> = dao.getProfile()
     val allStories: Flow<List<StoryEntryEntity>> = dao.getAllStories()
+    val deletedStories: Flow<List<StoryEntryEntity>> = dao.getDeletedStories()
     val locationMemories: Flow<List<LocationMemoryEntity>> = dao.getAllLocationMemories()
     val calendarEvents: Flow<List<CalendarEventEntity>> = dao.getAllCalendarEvents()
     val savedSignature: Flow<SavedSignatureEntity?> = dao.getSavedSignature()
+    val allMoodEntries: Flow<List<MoodEntryEntity>> = dao.getAllMoodEntries()
 
     init {
         // Seed default initial database content if empty
@@ -43,7 +45,10 @@ class DiaryRepository(private val dao: DiaryDao) {
     suspend fun saveProfile(profile: PersonalProfileEntity) = dao.saveProfile(profile)
     suspend fun insertStory(story: StoryEntryEntity) = dao.insertStory(story)
     suspend fun updateStory(story: StoryEntryEntity) = dao.updateStory(story)
-    suspend fun deleteStory(id: Long) = dao.deleteStory(id)
+    suspend fun moveToTrash(id: Long) = dao.moveToTrash(id, System.currentTimeMillis())
+    suspend fun restoreFromTrash(id: Long) = dao.restoreFromTrash(id)
+    suspend fun deleteStoryPermanently(id: Long) = dao.deleteStoryPermanently(id)
+    suspend fun emptyTrash() = dao.emptyTrash()
     suspend fun getStoryById(id: Long) = dao.getStoryById(id)
     fun getStoriesForDate(dateString: String) = dao.getStoriesForDate(dateString)
     fun searchStories(query: String) = dao.searchStories(query)
@@ -55,4 +60,7 @@ class DiaryRepository(private val dao: DiaryDao) {
     suspend fun deleteCalendarEvent(id: Long) = dao.deleteCalendarEvent(id)
 
     suspend fun saveSignature(signature: SavedSignatureEntity) = dao.saveSignature(signature)
+
+    suspend fun insertMoodEntry(mood: MoodEntryEntity) = dao.insertMoodEntry(mood)
+    suspend fun deleteMoodEntry(id: Long) = dao.deleteMoodEntry(id)
 }

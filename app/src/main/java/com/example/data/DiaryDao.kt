@@ -21,16 +21,19 @@ interface DiaryDao {
     suspend fun saveProfile(profile: PersonalProfileEntity)
 
     // STORIES
-    @Query("SELECT * FROM story_entries ORDER BY dateMs DESC, id DESC")
+    @Query("SELECT * FROM story_entries WHERE isDeleted = 0 ORDER BY dateMs DESC, id DESC")
     fun getAllStories(): Flow<List<StoryEntryEntity>>
+
+    @Query("SELECT * FROM story_entries WHERE isDeleted = 1 ORDER BY deletedAtMs DESC")
+    fun getDeletedStories(): Flow<List<StoryEntryEntity>>
 
     @Query("SELECT * FROM story_entries WHERE id = :id")
     suspend fun getStoryById(id: Long): StoryEntryEntity?
 
-    @Query("SELECT * FROM story_entries WHERE dateString = :dateString ORDER BY createdMs ASC")
+    @Query("SELECT * FROM story_entries WHERE dateString = :dateString AND isDeleted = 0 ORDER BY createdMs ASC")
     fun getStoriesForDate(dateString: String): Flow<List<StoryEntryEntity>>
 
-    @Query("SELECT * FROM story_entries WHERE content LIKE '%' || :query || '%' OR title LIKE '%' || :query || '%' OR locationName LIKE '%' || :query || '%' OR tags LIKE '%' || :query || '%' ORDER BY dateMs DESC")
+    @Query("SELECT * FROM story_entries WHERE isDeleted = 0 AND (content LIKE '%' || :query || '%' OR title LIKE '%' || :query || '%' OR locationName LIKE '%' || :query || '%' OR tags LIKE '%' || :query || '%') ORDER BY dateMs DESC")
     fun searchStories(query: String): Flow<List<StoryEntryEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -39,8 +42,17 @@ interface DiaryDao {
     @Update
     suspend fun updateStory(story: StoryEntryEntity)
 
+    @Query("UPDATE story_entries SET isDeleted = 1, deletedAtMs = :deletedAtMs WHERE id = :id")
+    suspend fun moveToTrash(id: Long, deletedAtMs: Long = System.currentTimeMillis())
+
+    @Query("UPDATE story_entries SET isDeleted = 0 WHERE id = :id")
+    suspend fun restoreFromTrash(id: Long)
+
     @Query("DELETE FROM story_entries WHERE id = :id")
-    suspend fun deleteStory(id: Long)
+    suspend fun deleteStoryPermanently(id: Long)
+
+    @Query("DELETE FROM story_entries WHERE isDeleted = 1")
+    suspend fun emptyTrash()
 
     // LOCATION MEMORIES
     @Query("SELECT * FROM location_memories ORDER BY id DESC")
@@ -68,4 +80,14 @@ interface DiaryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSignature(signature: SavedSignatureEntity)
+
+    // MOOD ENTRIES
+    @Query("SELECT * FROM mood_entries ORDER BY dateMs DESC, id DESC")
+    fun getAllMoodEntries(): Flow<List<MoodEntryEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMoodEntry(mood: MoodEntryEntity): Long
+
+    @Query("DELETE FROM mood_entries WHERE id = :id")
+    suspend fun deleteMoodEntry(id: Long)
 }

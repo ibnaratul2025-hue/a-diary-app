@@ -42,6 +42,11 @@ fun DiaryMainApp(viewModel: DiaryViewModel = viewModel()) {
     val calendarEvents by viewModel.calendarEvents.collectAsStateWithLifecycle()
     val savedSignature by viewModel.savedSignature.collectAsStateWithLifecycle()
 
+    val deletedStories by viewModel.deletedStories.collectAsStateWithLifecycle()
+    val favoriteStories by viewModel.favoriteStories.collectAsStateWithLifecycle()
+    val onThisDayStories by viewModel.onThisDayStories.collectAsStateWithLifecycle()
+    val moodEntries by viewModel.allMoodEntries.collectAsStateWithLifecycle()
+
     val currentCover = cover ?: DiaryCoverEntity()
     val currentProfile = profile ?: PersonalProfileEntity()
 
@@ -126,7 +131,7 @@ fun DiaryMainApp(viewModel: DiaryViewModel = viewModel()) {
                         currentPageIndex = uiState.currentPageIndex,
                         onPageIndexSelected = { index -> viewModel.selectPageIndex(index) },
                         onEditStory = { story -> viewModel.prepareEditStory(story) },
-                        onDeleteStory = { storyId -> viewModel.deleteStory(storyId) },
+                        onDeleteStory = { storyId -> viewModel.moveToTrash(storyId) },
                         onOpenPageOverview = { viewModel.setSection(DiarySection.PAGE_OVERVIEW) },
                         onOpenNewEntry = { viewModel.setSection(DiarySection.NEW_ENTRY) },
                         language = uiState.selectedLanguage,
@@ -164,6 +169,61 @@ fun DiaryMainApp(viewModel: DiaryViewModel = viewModel()) {
                         stories = stories,
                         onSelectPageIndex = { index -> viewModel.selectPageIndex(index) },
                         onBack = { viewModel.setSection(DiarySection.DAILY_STORIES) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                DiarySection.TRASH -> {
+                    TrashScreen(
+                        deletedStories = deletedStories,
+                        onRestore = { id -> viewModel.restoreStory(id) },
+                        onDeletePermanently = { id -> viewModel.deleteStoryPermanently(id) },
+                        onEmptyTrash = { viewModel.emptyTrash() },
+                        onBack = { viewModel.setSection(DiarySection.INDEX) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                DiarySection.FAVORITES -> {
+                    FavoritesAndOnThisDayScreen(
+                        title = "Favorite Memories (বুকমার্ক)",
+                        subtitle = "Your starred bookmarked pages",
+                        stories = favoriteStories,
+                        onSelectStory = { storyId -> viewModel.selectPage(storyId) },
+                        onToggleFavorite = { id -> viewModel.toggleBookmark(id) },
+                        onBack = { viewModel.setSection(DiarySection.INDEX) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                DiarySection.ON_THIS_DAY -> {
+                    FavoritesAndOnThisDayScreen(
+                        title = "On This Day (এই দিনে)",
+                        subtitle = "Memories written on this day in past years",
+                        stories = onThisDayStories,
+                        onSelectStory = { storyId -> viewModel.selectPage(storyId) },
+                        onToggleFavorite = { id -> viewModel.toggleBookmark(id) },
+                        onBack = { viewModel.setSection(DiarySection.INDEX) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                DiarySection.MOOD_TRACKER -> {
+                    MoodTrackerScreen(
+                        moodEntries = moodEntries,
+                        onSaveMood = { mood, note, dateStr, dateMs ->
+                            viewModel.saveMood(mood, note, dateStr, dateMs)
+                        },
+                        onDeleteMood = { id -> viewModel.deleteMood(id) },
+                        onBack = { viewModel.setSection(DiarySection.INDEX) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                DiarySection.STORAGE -> {
+                    StorageScreen(
+                        stories = stories,
+                        onBack = { viewModel.setSection(DiarySection.INDEX) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

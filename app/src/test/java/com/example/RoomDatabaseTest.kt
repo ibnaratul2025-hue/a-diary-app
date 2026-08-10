@@ -94,7 +94,7 @@ class RoomDatabaseTest {
         var stories = dao.getAllStories().first()
         assertEquals(1, stories.size)
 
-        dao.deleteStory(generatedId)
+        dao.deleteStoryPermanently(generatedId)
         stories = dao.getAllStories().first()
         assertEquals(0, stories.size)
     }

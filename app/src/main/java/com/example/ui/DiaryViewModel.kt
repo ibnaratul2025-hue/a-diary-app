@@ -20,7 +20,12 @@ enum class DiarySection {
     PAGE_OVERVIEW,
     NEW_ENTRY,
     EDIT_ENTRY,
-    SEARCH
+    SEARCH,
+    TRASH,
+    FAVORITES,
+    ON_THIS_DAY,
+    MOOD_TRACKER,
+    STORAGE
 }
 
 data class DiaryUiState(
@@ -52,6 +57,36 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val allStories: StateFlow<List<StoryEntryEntity>> = repository.allStories
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val deletedStories: StateFlow<List<StoryEntryEntity>> = repository.deletedStories
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val favoriteStories: StateFlow<List<StoryEntryEntity>> = allStories
+        .map { stories -> stories.filter { it.isBookmarked } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val pinnedStories: StateFlow<List<StoryEntryEntity>> = allStories
+        .map { stories -> stories.filter { it.isPinned } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allMoodEntries: StateFlow<List<MoodEntryEntity>> = repository.allMoodEntries
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val onThisDayStories: StateFlow<List<StoryEntryEntity>> = allStories
+        .map { stories ->
+            val todayCal = Calendar.getInstance()
+            val todayMonth = todayCal.get(Calendar.MONTH)
+            val todayDay = todayCal.get(Calendar.DAY_OF_MONTH)
+            val todayYear = todayCal.get(Calendar.YEAR)
+
+            stories.filter { story ->
+                val entryCal = Calendar.getInstance().apply { timeInMillis = story.dateMs }
+                entryCal.get(Calendar.MONTH) == todayMonth &&
+                entryCal.get(Calendar.DAY_OF_MONTH) == todayDay &&
+                entryCal.get(Calendar.YEAR) != todayYear
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val locationMemories: StateFlow<List<LocationMemoryEntity>> = repository.locationMemories
@@ -222,15 +257,72 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteStory(id: Long) {
+    fun toggleBookmark(id: Long) {
         viewModelScope.launch {
-            repository.deleteStory(id)
+            val story = repository.getStoryById(id)
+            if (story != null) {
+                repository.updateStory(story.copy(isBookmarked = !story.isBookmarked))
+            }
+        }
+    }
+
+    fun togglePin(id: Long) {
+        viewModelScope.launch {
+            val story = repository.getStoryById(id)
+            if (story != null) {
+                repository.updateStory(story.copy(isPinned = !story.isPinned))
+            }
+        }
+    }
+
+    fun saveMood(mood: String, note: String = "", dateString: String = "", dateMs: Long = System.currentTimeMillis(), linkedStoryId: Long? = null) {
+        viewModelScope.launch {
+            val moodEntry = MoodEntryEntity(
+                dateMs = dateMs,
+                dateString = dateString,
+                mood = mood,
+                optionalNote = note,
+                linkedStoryId = linkedStoryId,
+                createdAtMs = System.currentTimeMillis(),
+                updatedAtMs = System.currentTimeMillis()
+            )
+            repository.insertMoodEntry(moodEntry)
+        }
+    }
+
+    fun deleteMood(id: Long) {
+        viewModelScope.launch {
+            repository.deleteMoodEntry(id)
+        }
+    }
+
+    fun moveToTrash(id: Long) {
+        viewModelScope.launch {
+            repository.moveToTrash(id)
             val updatedList = allStories.value.filterNot { it.id == id }
             if (updatedList.isNotEmpty()) {
                 selectPage(updatedList.first().id)
             } else {
                 setSection(DiarySection.INDEX)
             }
+        }
+    }
+
+    fun restoreStory(id: Long) {
+        viewModelScope.launch {
+            repository.restoreFromTrash(id)
+        }
+    }
+
+    fun deleteStoryPermanently(id: Long) {
+        viewModelScope.launch {
+            repository.deleteStoryPermanently(id)
+        }
+    }
+
+    fun emptyTrash() {
+        viewModelScope.launch {
+            repository.emptyTrash()
         }
     }
 
